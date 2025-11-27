@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - TextilSafe</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos Adicionales para Cards y Forms */
+        .cards-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 2rem; }
+        .card { background: rgba(255, 255, 255, 0.9); padding: 1.5rem; border-radius: 10px; text-align: center; width: 200px; cursor: pointer; transition: transform 0.3s; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .card:hover { transform: scale(1.05); background: rgba(255, 255, 255, 1); }
+        .card h3 { color: #007bff; margin: 0 0 0.5rem; }
+        .card p { font-size: 0.9rem; color: #666; }
+        .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+        @media (max-width: 600px) { .cards-container { flex-direction: column; align-items: center; } .card { width: 80%; } }
+
+        /* Estilos Generales para Forms/Modales */
+        .form-section { display: none; background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 10px; margin: 1rem 0; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .form-section.active { display: block; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 0.5rem; color: #333; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        .form-group textarea { height: 100px; resize: vertical; }
+        .detalles-fallos { display: none; } /* Oculto por defecto hasta seleccionar "Con fallos" */
+        .detalles-fallos.active { display: block; }
+        .btn { padding: 0.75rem 1.5rem; margin: 0.5rem; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: background 0.3s; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-primary:hover { background: #0056b3; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #545b62; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-success:hover { background: #218838; }
+
+        /* Listas de Anomalías/Reportes/Estados */
+        .advertencias, .reportes, .estados-maquinas { margin-top: 1rem; }
+        .advertencia-item, .reporte-item, .estado-item { padding: 1rem; margin: 0.5rem 0; border-radius: 5px; }
+        .advertencia-item { background: #fff3cd; border: 1px solid #ffeaa7; }
+        .reporte-item { background: #fff3cd; border: 1px solid #ffeaa7; }
+        .reporte-item.severa { background: #f8d7da; border-color: #f5c6cb; }
+        .estado-item.apta { background: #d4edda; border: 1px solid #c3e6cb; } /* Verde para aptas */
+        .estado-item.defectuosa { background: #f8d7da; border: 1px solid #f5c6cb; } /* Rojo para defectuosas */
+        .advertencia-item h4, .reporte-item h4, .estado-item h4 { margin: 0 0 0.5rem; color: #856404; }
+        .reporte-item h4 { color: #721c24; }
+        .estado-item h4 { color: #155724; } /* Verde para aptas */
+        .estado-item.defectuosa h4 { color: #721c24; } /* Rojo para defectuosas */
+        .advertencia-item p, .reporte-item p, .estado-item p { margin: 0; color: #856404; }
+        @media (max-width: 600px) { .form-section { padding: 1rem; } }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>Dashboard - ¡Tu Seguridad Primero!</h1>
+        <p>Selecciona una opción para gestionar riesgos en la planta textil.</p>
+        
+        <div class="cards-container">
+            <!-- Opción 1: Registrar Anomalías (Ya Interactiva) -->
+            <div class="card" onclick="mostrarFormAnomalia()">
+                <div class="icon">⚠️</div>
+                <h3>Registrar Anomalías Ambientales</h3>
+                <p>Reporta ruido alto, mala iluminación o exposición química en tu área.</p>
+            </div>
+            
+            <!-- Opción 2: Reportar Accidentes (Ya Interactiva) -->
+            <div class="card" onclick="mostrarFormAccidente()">
+                <div class="icon">🚑</div>
+                <h3>Reportar Accidentes</h3>
+                <p>Registra lesiones con AIS para actualizar el IPERC.</p>
+            </div>
+            
+            <!-- Opción 3: Verificar Estados de Máquinas (Nueva Interactiva) -->
+            <div class="card" onclick="mostrarFormMaquinas()">
+                <div class="icon">🔧</div>
+                <h3>Verificar Estados de Máquinas</h3>
+                <p>Reporta si está apta o defectuosa para mantenimiento.</p>
+            </div>
+        </div>
+        
+        <!-- Form para Registrar Anomalías (Sin Cambios) -->
+        <div id="formAnomalia" class="form-section">
+            <h2>Registrar Anomalía Ambiental</h2>
+            <form id="formAnomaliaForm">
+                <div class="form-group">
+                    <label for="areaAnomalia">Área Afectada:</label>
+                    <select id="areaAnomalia" required>
+                        <option value="">Selecciona...</option>
+                        <option value="Producción">Producción (cuerdas)</option>
+                        <option value="Confección">Confección</option>
+                        <option value="Logística">Logística</option>
+                        <option value="Admin">Administración</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="descripcionAnomalia">Descripción de la Anomalía:</label>
+                    <textarea id="descripcionAnomalia" placeholder="Ej: Ruido excesivo >85dB durante turno nocturno." required></textarea>
+                </div>
+                <button type="button" class="btn btn-success" onclick="guardarAnomalia()">Guardar Anomalía</button>
+                <button type="button" class="btn btn-secondary" onclick="ocultarFormAnomalia()">Cancelar</button>
+            </form>
+            <div id="listaAdvertencias" class="advertencias">
+                <h3>Advertencias Recientes</h3>
+                <div id="itemsAdvertencias"></div>
+            </div>
+        </div>
+        
+        <!-- Form para Reportar Accidentes (Sin Cambios) -->
+        <div id="formAccidente" class="form-section">
+            <h2>Reportar Accidente</h2>
+            <form id="formAccidenteForm">
+                <div class="form-group">
+                    <label for="idTrabajador">ID del Trabajador:</label>
+                    <input type="text" id="idTrabajador" placeholder="Ej: 001-ABC" required>
+                </div>
+                <div class="form-group">
+                    <label for="nombre">Nombre Completo:</label>
+                    <input type="text" id="nombre" placeholder="Ej: Juan Pérez López" required>
+                </div>
+                <div class="form-group">
+                    <label for="edad">Edad:</label>
+                    <input type="number" id="edad" min="18" max="65" placeholder="Ej: 35" required>
+                </div>
+                <div class="form-group">
+                    <label for="descripcionAccidente">Cómo Ocurrió el Accidente:</label>
+                    <textarea id="descripcionAccidente" placeholder="Ej: Caída por resbalón en logística durante turno de 10h." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="ais">Severidad según Escala AIS:</label>
+                    <select id="ais" required>
+                        <option value="">Selecciona...</option>
+                        <option value="0">0 - Ninguna lesión</option>
+                        <option value="1">1 - Lesión menor (e.g., corte superficial)</option>
+                        <option value="2">2 - Lesión moderada (e.g., quemadura leve)</option>
+                        <option value="3">3 - Lesión grave (e.g., fractura)</option>
+                        <option value="4">4 - Amenaza seria a la vida</option>
+                        <option value="5">5 - Crítica, riesgo alto de muerte</option>
+                        <option value="6">6 - Fatal</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-success" onclick="guardarAccidente()">Guardar Reporte</button>
+                <button type="button" class="btn btn-secondary" onclick="ocultarFormAccidente()">Cancelar</button>
+            </form>
+            <div id="listaReportes" class="reportes">
+                <h3>Reportes Pendientes (Priorizados por AIS)</h3>
+                <div id="itemsReportes"></div>
+            </div>
+        </div>
+        
+        <!-- Nuevo Form para Verificar Estados de Máquinas -->
+        <div id="formMaquinas" class="form-section">
+            <h2>Verificar Estado de Máquina</h2>
+            <form id="formMaquinasForm">
+                <div class="form-group">
+                    <label for="nombreMaquina">Nombre de la Máquina:</label>
+                    <input type="text" id="nombreMaquina" placeholder="Ej: Máquina de Corte Cuerdas #5" required>
+                </div>
+                <div class="form-group">
+                    <label for="estadoMaquina">Estado General:</label>
+                    <select id="estadoMaquina" onchange="toggleDetallesFallos()" required>
+                        <option value="">Selecciona...</option>
+                        <option value="apta">Apta para uso (sin fallos detectados)</option>
+                        <option value="fallos">Con fallos (requiere mantenimiento)</option>
+                    </select>
+                </div>
+                <div id="detallesFallos" class="detalles-fallos form-group">
+                    <label for="fallosMaquina">Especifica los Fallos:</label>
+                    <textarea id="fallosMaquina" placeholder="Ej: Vibración excesiva, ruido >85dB, o cableado dañado." required></textarea>
+                </div>
+                <button type="button" class="btn btn-success" onclick="guardarMaquina()">Guardar Estado</button>
+                <button type="button" class="btn btn-secondary" onclick="ocultarFormMaquinas()">Cancelar</button>
+            </form>
+            
+            <!-- Lista de Estados Guardados -->
+            <div id="listaEstados" class="estados-maquinas">
+                <h3>Estados Recientes de Máquinas (Defectuosas Primero)</h3>
+                <div id="itemsEstados"></div>
+            </div>
+        </div>
+        
+        <a href="index.html" class="boton-redireccion" style="margin-top: 2rem; display: inline-block;">Volver al Inicio</a>
+    </div>
+
+    <script>
+        // Cargar listas al inicio
+        window.onload = function() {
+            mostrarAdvertencias();
+            mostrarReportes();
+            mostrarEstados();
+        };
+
+        // Funciones para Anomalías (Sin Cambios)
+        function mostrarFormAnomalia() {
+            document.getElementById('formAnomalia').classList.add('active');
+            document.getElementById('formAccidente').classList.remove('active');
+            document.getElementById('formMaquinas').classList.remove('active');
+            document.querySelector('.cards-container').style.display = 'none';
+        }
+        function ocultarFormAnomalia() {
+            document.getElementById('formAnomalia').classList.remove('active');
+            document.querySelector('.cards-container').style.display = 'flex';
+        }
+        function guardarAnomalia() {
+            const area = document.getElementById('areaAnomalia').value;
+            const descripcion = document.getElementById('descripcionAnomalia').value;
+            if (!area || !descripcion) { alert('Completa todos los campos.'); return; }
+            const anomalia = { area, descripcion, fecha: new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' }) };
+            let anomalias = JSON.parse(localStorage.getItem('anomaliasTextil')) || [];
+            anomalias.unshift(anomalia);
+            localStorage.setItem('anomaliasTextil', JSON.stringify(anomalias));
+            document.getElementById('areaAnomalia').value = ''; document.getElementById('descripcionAnomalia').value = '';
+            mostrarAdvertencias();
+            alert('¡Anomalía guardada!');
+        }
+        function mostrarAdvertencias() {
+            const anomalias = JSON.parse(localStorage.getItem('anomaliasTextil')) || [];
+            const contenedor = document.getElementById('itemsAdvertencias');
+            contenedor.innerHTML = anomalias.length === 0 ? '<p>No hay advertencias.</p>' : anomalias.map(anom => `<div class="advertencia-item"><h4>${anom.area} - ${anom.fecha}</h4><p>${anom.descripcion}</p></div>`).join('');
+        }
+
+        // Funciones para Accidentes (Sin Cambios)
+        function mostrarFormAccidente() {
+            document.getElementById('formAccidente').classList.add('active');
+            document.getElementById('formAnomalia').classList.remove('active');
+            document.getElementById('formMaquinas').classList.remove('active');
+            document.querySelector('.cards-container').style.display = 'none';
+        }
+        function ocultarFormAccidente() {
+            document.getElementById('formAccidente').classList.remove('active');
+            document.querySelector('.cards-container').style.display = 'flex';
+        }
+        function guardarAccidente() {
+            const id = document.getElementById('idTrabajador').value;
+            const nombre = document.getElementById('nombre').value;
+            const edad = document.getElementById('edad').value;
+            const descripcion = document.getElementById('descripcionAccidente').value;
+            const ais = document.getElementById('ais').value;
+            if (!id || !nombre || !edad || !descripcion || !ais) { alert('Completa todos los campos.'); return; }
+            const accidente = { id, nombre, edad: parseInt(edad), descripcion, ais: parseInt(ais), fecha: new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' }) };
+            let reportes = JSON.parse(localStorage.getItem('reportesAccidentesTextil')) || [];
+            reportes.unshift(accidente);
+            localStorage.setItem('reportesAccidentesTextil', JSON.stringify(reportes));
+            document.getElementById('idTrabajador').value = ''; document.getElementById('nombre').value = ''; document.getElementById('edad').value = ''; document.getElementById('descripcionAccidente').value = ''; document.getElementById('ais').value = '';
+            mostrarReportes();
+            alert('¡Reporte guardado! (AIS: ' + ais + ')');
+        }
+        function mostrarReportes() {
+            const reportes = JSON.parse(localStorage.getItem('reportesAccidentesTextil')) || [];
+            const contenedor = document.getElementById('itemsReportes');
+            if (reportes.length === 0) { contenedor.innerHTML = '<p>No hay reportes.</p>'; return; }
+            reportes.sort((a, b) => b.ais - a.ais);
+            contenedor.innerHTML = reportes.map(rep => {
+                const clase = rep.ais >= 3 ? 'severa' : '';
+                return `<div class="reporte-item ${clase}"><h4>ID: ${rep.id} - ${rep.nombre} (${rep.edad} años) - AIS ${rep.ais} - ${rep.fecha}</h4><p>${rep.descripcion}</p></div>`;
+            }).join('');
+        }
+
+        // Nuevas Funciones para Máquinas
+        function mostrarFormMaquinas() {
+            document.getElementById('formMaquinas').classList.add('active');
+            document.getElementById('formAnomalia').classList.remove('active');
+            document.getElementById('formAccidente').classList.remove('active');
+            document.querySelector('.cards-container').style.display = 'none';
+            toggleDetallesFallos(); // Inicializa visibilidad
+        }
+        
+        function ocultarFormMaquinas() {
+            document.getElementById('formMaquinas').classList.remove('active');
+            document.querySelector('.cards-container').style.display = 'flex';
+        }
+        
+        function toggleDetallesFallos() {
+            const estado = document.getElementById('estadoMaquina').value;
+            const detalles = document.getElementById('detallesFallos');
+            if (estado === 'fallos') {
+                detalles.classList.add('active');
+                document.getElementById('fallosMaquina').required = true;
+            } else {
+                detalles.classList.remove('active');
+                document.getElementById('fallosMaquina').required = false;
+                document.getElementById('fallosMaquina').value = ''; // Limpia si no aplica
+            }
+        }
+        
+        function guardarMaquina() {
+            const nombre = document.getElementById('nombreMaquina').value;
+            const estado = document.getElementById('estadoMaquina').value;
+            const fallos = document.getElementById('fallosMaquina').value;
+            if (!nombre || !estado) { alert('Completa al menos nombre y estado.'); return; }
+            if (estado === 'fallos' && !fallos) { alert('Especifica los fallos.'); return; }
+            
+            // Clasificación automática
+            const clasificacion = estado === 'apta' ? 'Apta' : 'Defectuosa';
+            const maquina = {
+                nombre, estado, fallos: estado === 'fallos' ? fallos : 'Sin fallos reportados',
+                clasificacion, fecha: new Date().toLocaleString('es-PE', { timeZone: 'America/Lima' })
+            };
+            
+            // Guardar en localStorage
+            let maquinas = JSON.parse(localStorage.getItem('estadosMaquinasTextil')) || [];
+            maquinas.unshift(maquina);
+            localStorage.setItem('estadosMaquinasTextil', JSON.stringify(maquinas));
+            
+            // Limpiar form
+            document.getElementById('nombreMaquina').value = '';
+            document.getElementById('estadoMaquina').value = '';
+            document.getElementById('fallosMaquina').value = '';
+            document.getElementById('detallesFallos').classList.remove('active');
+            
+            mostrarEstados();
+            alert(`¡Estado guardado! Máquina clasificada como ${clasificacion}.`);
+        }
+        
+        function mostrarEstados() {
+            const maquinas = JSON.parse(localStorage.getItem('estadosMaquinasTextil')) || [];
+            const contenedor = document.getElementById('itemsEstados');
+            if (maquinas.length === 0) {
+                contenedor.innerHTML = '<p>No hay verificaciones recientes.</p>';
+                return;
+            }
+            
+            // Ordenar: Defectuosas primero, luego por fecha descendente
+            maquinas.sort((a, b) => {
+                if (a.clasificacion !== b.clasificacion) return b.clasificacion === 'Defectuosa' ? 1 : -1;
+                return new Date(b.fecha) - new Date(a.fecha);
+            });
+            
+            contenedor.innerHTML = maquinas.map(m => {
+                const clase = m.clasificacion.toLowerCase();
+                return `<div class="estado-item ${clase}"><h4>${m.nombre} - ${m.clasificacion} - ${m.fecha}</h4><p>${m.fallos}</p></div>`;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
